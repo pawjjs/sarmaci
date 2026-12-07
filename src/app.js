@@ -1,5 +1,4 @@
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
 import express from 'express';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
@@ -8,20 +7,14 @@ import YAML from 'yamljs';
 import roomRoutes from './routes/roomRoutes.js';
 import { setupWebSocket } from './websocket.js';
 
-import { openDatabase } from './db/database.js';
-import { migrateDatabase } from './db/migrate.js';
+import { initDatabase } from './db/index.js';
 
 import { createDeckRepository } from './repositories/deckRepository.js';
 import { createDeckService } from './services/deckService.js';
 import { createDeckController } from './controllers/deckController.js';
 import { createDeckRoutes } from './routes/deckRoutes.js';
 
-const db = openDatabase();
-
-migrateDatabase(db);
-
-const seed = readFileSync('db/seeds/001_seed_decks.sql', 'utf8');
-db.exec(seed);
+const db = initDatabase();
 
 const deckRepository = createDeckRepository(db);
 const deckService = createDeckService(deckRepository);
