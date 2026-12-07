@@ -1,14 +1,17 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 
-export function migrateDatabase(db) {
+const MIGRATIONS_DIR = fileURLToPath(new URL('../../db/migrations', import.meta.url));
+
+export function migrateDatabase(db, migrationsDir = MIGRATIONS_DIR) {
     db.exec(`
         CREATE TABLE IF NOT EXISTS schema_migrations (
             name TEXT PRIMARY KEY
         );
     `);
 
-    const migrations = readdirSync('db/migrations')
+    const migrations = readdirSync(migrationsDir)
         .filter(file => file.endsWith('.sql'))
         .sort();
 
@@ -21,10 +24,7 @@ export function migrateDatabase(db) {
             continue;
         }
 
-        const sql = readFileSync(
-            join('db/migrations', migration),
-            'utf8'
-        );
+        const sql = readFileSync(join(migrationsDir, migration), 'utf8');
 
         db.exec('BEGIN');
 
