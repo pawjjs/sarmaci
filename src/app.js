@@ -14,12 +14,22 @@ import { createDeckService } from './services/deckService.js';
 import { createDeckController } from './controllers/deckController.js';
 import { createDeckRoutes } from './routes/deckRoutes.js';
 
+import { createJokerRepository } from './repositories/jokerRepository.js';
+import { createJokerRoutes } from './routes/jokerRoutes.js';
+import { createJokerController } from './controllers/jokerController.js';
+import { createJokerService } from './services/jokerService.js';
+
 const db = initDatabase();
 
 const deckRepository = createDeckRepository(db);
 const deckService = createDeckService(deckRepository);
 const deckController = createDeckController(deckService);
 const deckRoutes = createDeckRoutes(deckController);
+
+const jokerRepository = createJokerRepository(db);
+const jokerService = createJokerService(jokerRepository);
+const jokerController = createJokerController(jokerService);
+const jokerRoutes = createJokerRoutes(jokerController);
 
 const app = express();
 const swaggerDocument = YAML.load('./src/docs/swagger.yaml');
@@ -31,6 +41,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use('/api/rooms', roomRoutes);
 app.use('/api/decks', deckRoutes);
+app.use('/api/jokers', jokerRoutes);
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
