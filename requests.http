@@ -19,3 +19,8 @@ Content-Type: application/json
 {
   "playerId": "6507e43912ecf1f5"
 }
+
+GET http://localhost:3000/api/jokers
+GET http://localhost:3000/api/jokers/1
+GET http://localhost:3000/api/jokers/999
+GET http://localhost:3000/api/jokers/abc
