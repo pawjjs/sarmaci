@@ -19,6 +19,11 @@ import { createJokerRoutes } from './routes/jokerRoutes.js';
 import { createJokerController } from './controllers/jokerController.js';
 import { createJokerService } from './services/jokerService.js';
 
+import { createUserRepository } from './repositories/userRepository.js';
+import { createAuthService } from './services/authService.js';
+import { createAuthController } from './controllers/authController.js';
+import { createAuthRoutes } from './routes/authRoutes.js';
+
 const db = initDatabase();
 
 const deckRepository = createDeckRepository(db);
@@ -31,17 +36,23 @@ const jokerService = createJokerService(jokerRepository);
 const jokerController = createJokerController(jokerService);
 const jokerRoutes = createJokerRoutes(jokerController);
 
+const userRepository = createUserRepository(db);
+const authService = createAuthService(userRepository);
+const authController = createAuthController(authService);
+const authRoutes = createAuthRoutes(authController);
+
 const app = express();
 const swaggerDocument = YAML.load('./src/docs/swagger.yaml');
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
 app.use('/api/rooms', roomRoutes);
 app.use('/api/decks', deckRoutes);
 app.use('/api/jokers', jokerRoutes);
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
@@ -59,8 +70,12 @@ app.use((error, req, res, next) => {
     }
 
     if (error.errcode === 2067) {
+        const message = error.message?.includes('decks.code')
+            ? 'Deck code already exists'
+            : 'Resource already exists';
+
         return res.status(409).json({
-            error: 'Deck code already exists'
+            error: message
         });
     }
 
