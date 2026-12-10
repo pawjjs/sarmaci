@@ -24,3 +24,26 @@ GET http://localhost:3000/api/jokers
 GET http://localhost:3000/api/jokers/1
 GET http://localhost:3000/api/jokers/999
 GET http://localhost:3000/api/jokers/abc
+
+### Rejestracja konta
+POST http://localhost:3000/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "bartosz",
+  "email": "bartosz@example.com",
+  "password": "TajneHaslo123!"
+}
+
+### Logowanie (zwraca accessToken JWT)
+POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "bartosz@example.com",
+  "password": "TajneHaslo123!"
+}
+
+### Dane zalogowanego użytkownika (wklej token z /login)
+GET http://localhost:3000/api/auth/me
+Authorization: Bearer WKLEJ_TOKEN_JWT
