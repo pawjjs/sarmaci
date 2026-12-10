@@ -232,3 +232,26 @@ paths:
           description: Talia została usunięta
         '404':
           description: Nie znaleziono talii
+
+  /jokers:
+    get:
+      summary: Pobiera wszystkie jokery
+      responses:
+        '200':
+          description: Lista jokerów
+  /jokers/{id}:
+    get:
+      summary: Pobiera jokera o podanym ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Znaleziono jokera
+        '400':
+          description: Brak lub niepoprawny format identyfikatora ID
+        '404':
+          description: Nie znaleziono jokera
