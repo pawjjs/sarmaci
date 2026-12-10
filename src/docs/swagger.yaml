@@ -9,13 +9,6 @@ servers:
   - url: http://localhost:3000/api
     description: Local development server
 
-components:
-  securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-
 paths:
   /health:
     get:
@@ -300,7 +293,7 @@ paths:
 
   /auth/login:
     post:
-      summary: Loguje użytkownika i zwraca token JWT (accessToken)
+      summary: Loguje użytkownika
       requestBody:
         required: true
         content:
@@ -320,19 +313,8 @@ paths:
                   example: "TajneHaslo123!"
       responses:
         '200':
-          description: Zalogowano pomyślnie (zwraca user i accessToken)
+          description: Zalogowano pomyślnie (zwraca publiczne dane użytkownika)
         '400':
           description: Brak wymaganego e-maila lub hasła
         '401':
           description: Nieprawidłowy e-mail lub hasło
-
-  /auth/me:
-    get:
-      summary: Zwraca dane aktualnie zalogowanego użytkownika
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: Dane zalogowanego użytkownika
-        '401':
-          description: Brak lub nieprawidłowy token JWT
