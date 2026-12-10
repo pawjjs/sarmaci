@@ -35,7 +35,7 @@ Content-Type: application/json
   "password": "TajneHaslo123!"
 }
 
-### Logowanie (zwraca accessToken JWT)
+### Logowanie użytkownika
 POST http://localhost:3000/api/auth/login
 Content-Type: application/json
 
@@ -43,7 +43,3 @@ Content-Type: application/json
   "email": "bartosz@example.com",
   "password": "TajneHaslo123!"
 }
-
-### Dane zalogowanego użytkownika (wklej token z /login)
-GET http://localhost:3000/api/auth/me
-Authorization: Bearer WKLEJ_TOKEN_JWT
