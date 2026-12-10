@@ -1,9 +1,9 @@
 import { hashPassword, verifyPassword } from '../utils/password.js';
+import { signAccessToken } from '../utils/jwt.js';
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Generowany raz przy starcie, aby czas odpowiedzi dla nieistniejącego konta był taki sam
 const DUMMY_HASH = await hashPassword('nieistotne-haslo');
 
 function createHttpError(message, statusCode) {
@@ -101,11 +101,25 @@ export function createAuthService(userRepository) {
 
             const user = userRepository.getUserByEmail(email);
 
-            // Zawsze weryfikujemy hasło (nawet jeśli użytkownik nie istnieje)
             const valid = await verifyPassword(password, user?.password_hash ?? DUMMY_HASH);
 
             if (!user || !valid) {
                 throw createHttpError('Nieprawidłowy e-mail lub hasło', 401);
+            }
+
+            const accessToken = signAccessToken(user);
+
+            return {
+                user: toPublicUser(user),
+                accessToken
+            };
+        },
+
+        getCurrentUser(userId) {
+            const user = userRepository.getUserById(userId);
+
+            if (!user) {
+                throw createHttpError('Użytkownik nie istnieje', 401);
             }
 
             return toPublicUser(user);
