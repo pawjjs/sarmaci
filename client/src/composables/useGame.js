@@ -2,15 +2,70 @@ import { ref } from 'vue'
 
 const screen = ref('lobby')
 const playerName = ref('')
-const hand = ref([
-  { id: 1, rank: 'A', suit: 'SPA' },
-  { id: 2, rank: 'K', suit: 'HRT' },
-  { id: 3, rank: 'Q', suit: 'DIA' },
-  { id: 4, rank: 'J', suit: 'CLB' },
-  { id: 5, rank: '10', suit: 'SPA' }
-])
+const hand = ref([])
+const deckName = ref('')
+const discardsLeft = ref(0)
+const gameError = ref('')
+let socket = null
 const selectedIds = ref([])
 const score = ref(0)
+
+function leaveGame() {
+  const connection = socket
+  socket = null
+  connection?.close()
+  hand.value = []
+  selectedIds.value = []
+  screen.value = 'lobby'
+}
+
+function startGame() {
+  if (!playerName.value || socket) return
+
+  gameError.value = ''
+  const connection = new WebSocket('ws://localhost:3000/ws')
+  socket = connection
+
+  connection.addEventListener('open', () => {
+    connection.send(JSON.stringify({ type: 'ROUND_START' }))
+  })
+
+  connection.addEventListener('message', ({ data }) => {
+    if (socket !== connection || data === 'siema') return
+
+    const message = JSON.parse(data)
+
+    if (message.type === 'ERROR') {
+      gameError.value = message.message
+      if (screen.value === 'lobby') leaveGame()
+      return
+    }
+
+    if (message.type === 'ROUND_STATE') {
+      hand.value = message.hand
+      deckName.value = message.deckName
+      discardsLeft.value = message.discardsLeft
+      selectedIds.value = []
+      gameError.value = ''
+      screen.value = 'game'
+    }
+  })
+
+  connection.addEventListener('close', () => {
+    if (socket !== connection) return
+    leaveGame()
+    gameError.value = 'Połączenie z serwerem zostało zamknięte.'
+  })
+}
+
+function discard() {
+  if (socket?.readyState !== WebSocket.OPEN || selectedIds.value.length === 0) return
+
+  socket.send(JSON.stringify({
+    type: 'ROUND_DISCARD',
+    cardIds: selectedIds.value
+  }))
+}
 
 export function useGame() {
   function toggleCard(id) {
@@ -22,5 +77,8 @@ export function useGame() {
     }
   }
 
-  return { screen, playerName, hand, selectedIds, score, toggleCard }
+ return {
+  screen, playerName, hand, selectedIds, score, toggleCard,
+  deckName, discardsLeft, gameError, startGame, discard, leaveGame
+}
 }

@@ -1,12 +1,7 @@
 <script setup>
 import { useGame } from '../composables/useGame.js'
 
-const { screen, playerName } = useGame()
-
-function startGame() {
-  if (!playerName.value) return
-  screen.value = 'game'
-}
+const { playerName, startGame } = useGame()
 </script>
 
 <template>
