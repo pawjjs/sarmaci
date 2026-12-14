@@ -18,6 +18,8 @@ import { createJokerRepository } from './repositories/jokerRepository.js';
 import { createJokerRoutes } from './routes/jokerRoutes.js';
 import { createJokerController } from './controllers/jokerController.js';
 import { createJokerService } from './services/jokerService.js';
+import { createGameService } from './services/GameService.js';
+
 
 const db = initDatabase();
 
@@ -80,7 +82,8 @@ app.use((error, req, res, next) => {
 const PORT = 3000;
 const server = createServer(app);
 
-setupWebSocket(server);
+const gameService = createGameService(deckRepository);
+setupWebSocket(server, gameService);
 
 server.listen(PORT, () => {
     console.log(`Serwer działa: http://localhost:${PORT}`);

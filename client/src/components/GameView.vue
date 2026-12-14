@@ -2,7 +2,10 @@
 import { useGame } from '../composables/useGame.js'
 import PlayingCard from './PlayingCard.vue'
 
-const { screen, playerName, hand, selectedIds, score, toggleCard } = useGame()
+const {
+  playerName, hand, selectedIds, score, toggleCard,
+  deckName, discardsLeft, gameError, discard, leaveGame
+} = useGame()
 </script>
 
 <template>
@@ -19,7 +22,17 @@ const { screen, playerName, hand, selectedIds, score, toggleCard } = useGame()
       />
     </div>
 
-    <button @click="screen = 'lobby'">Wyjdź</button>
+    <p>Talia: {{ deckName }} | Pozostałe wymiany: {{ discardsLeft }}</p>
+<p v-if="gameError">{{ gameError }}</p>
+
+<button
+  :disabled="selectedIds.length === 0 || discardsLeft === 0"
+  @click="discard"
+>
+  Wymień
+</button>
+
+<button @click="leaveGame">Wyjdź</button>
   </div>
 </template>
 

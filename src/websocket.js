@@ -6,12 +6,21 @@ function sendJson(client, message) {
     }
 }
 
-export function setupWebSocket(server) {
+export function setupWebSocket(server, gameService) {
     const wss = new WebSocketServer({ server, path: '/ws' });
     const clientsById = new Map();
 
     wss.on('connection', (client) => {
         let clientId;
+
+        let round;
+
+        const sendRound = () => sendJson(client, {
+            type: 'ROUND_STATE',
+            deckName: round.deckName,
+            hand: round.hand,
+            discardsLeft: round.discardsLeft
+        });
 
         const sendError = (message) => sendJson(client, { type: 'ERROR', message });
 
@@ -92,8 +101,28 @@ export function setupWebSocket(server) {
                         text: message.text
                     });
                 }
+                case 'ROUND_START': {
+                    try {
+                        round ??= gameService.startRound();
+                } catch (error) {
+                    console.error('Błąd rozpoczynania rundy:', error);
+                    return sendError('Nie udało się rozpocząć rundy.');
+                }
+            
+                if (!round) return sendError('Brakuje talii podstawowej w bazie.');
+                return sendRound();
+                }
 
-                default:
+            case 'ROUND_DISCARD': {
+                if (!round) return sendError('Najpierw rozpocznij rundę.');
+            
+                const error = gameService.discard(round, message.cardIds);
+                if (error) return sendError(error);
+            
+                return sendRound();
+                }
+
+            default:
                     return sendError('Nieznany typ wiadomości.');
             }
         });
