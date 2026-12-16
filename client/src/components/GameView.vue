@@ -4,7 +4,7 @@ import { useGame } from '../composables/useGame.js'
 import PlayingCard from './PlayingCard.vue'
 
 const {
-  playerName, hand, selectedIds, score, playsLeft, lastPlay, finishReason, moveEndsAt,
+  playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
   toggleCard, deckName, discardsLeft, gameError, play, discard, leaveGame
 } = useGame()
 
@@ -38,6 +38,10 @@ const canMove = computed(() => selectedIds.value.length > 0 && secondsLeft.value
       <p v-if="finishReason === 'timeout'">Upłynął czas na zagranie.</p>
       <p v-else>Wykorzystano wszystkie zagrania.</p>
       <p>Wynik rundy: <strong>{{ score }} pkt</strong></p>
+      <p v-if="bestPlay">
+        Najlepsze zagranie: <strong>{{  bestPlay.name }}</strong>
+        ({{ bestPlay.points }} pkt)
+      </p>
       <button @click="leaveGame">Wróć do lobby</button>
     </div>
 
