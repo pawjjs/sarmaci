@@ -46,6 +46,7 @@ export function createGameService(deckRepository) {
                 playsLeft: 4,
                 score: 0,
                 lastPlay: null,
+                bestPlay: null,
                 finishReason: null
             };
         },
@@ -69,6 +70,10 @@ export function createGameService(deckRepository) {
             round.lastPlay = evaluateHand(round.hand.filter(card => cardIds.includes(card.id)));
             round.score += round.lastPlay.points;
             round.playsLeft--;
+
+            if (!round.bestPlay || round.lastPlay.points > round.bestPlay.points) {
+                round.bestPlay = round.lastPlay;
+            }
 
             if (round.playsLeft === 0) {
                 round.finishReason = 'plays';
