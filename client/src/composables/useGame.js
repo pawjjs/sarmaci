@@ -9,6 +9,10 @@ const gameError = ref('')
 let socket = null
 const selectedIds = ref([])
 const score = ref(0)
+const playsLeft = ref(0)
+const lastPlay = ref(null)
+const finishReason = ref(null)
+const moveEndsAt = ref(0)
 
 function leaveGame() {
   const connection = socket
@@ -45,6 +49,11 @@ function startGame() {
       hand.value = message.hand
       deckName.value = message.deckName
       discardsLeft.value = message.discardsLeft
+      playsLeft.value = message.playsLeft
+      score.value = message.score
+      lastPlay.value = message.lastPlay
+      finishReason.value = message.finishReason
+      moveEndsAt.value = performance.now() + message.remainingMs
       selectedIds.value = []
       gameError.value = ''
       screen.value = 'game'
@@ -58,13 +67,21 @@ function startGame() {
   })
 }
 
-function discard() {
+function sendSelection(type) {
   if (socket?.readyState !== WebSocket.OPEN || selectedIds.value.length === 0) return
 
   socket.send(JSON.stringify({
-    type: 'ROUND_DISCARD',
+    type,
     cardIds: selectedIds.value
   }))
+}
+
+function play() {
+  sendSelection('ROUND_PLAY')
+}
+
+function discard() {
+  sendSelection('ROUND_DISCARD')
 }
 
 export function useGame() {
@@ -77,8 +94,8 @@ export function useGame() {
     }
   }
 
- return {
-  screen, playerName, hand, selectedIds, score, toggleCard,
-  deckName, discardsLeft, gameError, startGame, discard, leaveGame
-}
+  return {
+    screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, finishReason, moveEndsAt,
+    toggleCard, deckName, discardsLeft, gameError, startGame, play, discard, leaveGame
+  }
 }

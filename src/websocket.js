@@ -1,5 +1,7 @@
 import { WebSocket, WebSocketServer } from 'ws';
 
+const MOVE_TIME_MS = 5 * 60 * 1000;
+
 function sendJson(client, message) {
     if (client.readyState === WebSocket.OPEN) {
         client.send(JSON.stringify(message));
@@ -12,23 +14,47 @@ export function setupWebSocket(server, gameService) {
 
     wss.on('connection', (client) => {
         let clientId;
-
         let round;
+        let moveTimer;
+        let moveDeadline = null;
 
         const sendRound = () => sendJson(client, {
             type: 'ROUND_STATE',
             deckName: round.deckName,
             hand: round.hand,
-            discardsLeft: round.discardsLeft
+            discardsLeft: round.discardsLeft,
+            playsLeft: round.playsLeft,
+            score: round.score,
+            lastPlay: round.lastPlay,
+            finishReason: round.finishReason,
+            remainingMs: moveDeadline === null ? 0 : Math.max(0, moveDeadline - Date.now())
         });
 
         const sendError = (message) => sendJson(client, { type: 'ERROR', message });
+
+        function stopMoveClock() {
+            clearTimeout(moveTimer);
+            moveDeadline = null;
+        }
+
+        function finishOnTimeout() {
+            stopMoveClock();
+            round.finishReason = 'timeout';
+            sendRound();
+        }
+
+        function startMoveClock() {
+            stopMoveClock();
+            moveDeadline = Date.now() + MOVE_TIME_MS;
+            moveTimer = setTimeout(finishOnTimeout, MOVE_TIME_MS);
+        }
 
         client.on('error', (error) => {
             console.error('Błąd połączenia WebSocket:', error.message);
         });
 
         client.on('close', () => {
+            stopMoveClock();
             if (clientsById.get(clientId) === client) {
                 clientsById.delete(clientId);
             }
@@ -101,28 +127,45 @@ export function setupWebSocket(server, gameService) {
                         text: message.text
                     });
                 }
+
                 case 'ROUND_START': {
-                    try {
-                        round ??= gameService.startRound();
-                } catch (error) {
-                    console.error('Błąd rozpoczynania rundy:', error);
-                    return sendError('Nie udało się rozpocząć rundy.');
-                }
-            
-                if (!round) return sendError('Brakuje talii podstawowej w bazie.');
-                return sendRound();
+                    if (!round) {
+                        try {
+                            round = gameService.startRound();
+                        } catch (error) {
+                            console.error('Błąd rozpoczynania rundy:', error);
+                            return sendError('Nie udało się rozpocząć rundy.');
+                        }
+
+                        if (!round) return sendError('Brakuje talii podstawowej w bazie.');
+                        startMoveClock();
+                    }
+
+                    return sendRound();
                 }
 
-            case 'ROUND_DISCARD': {
-                if (!round) return sendError('Najpierw rozpocznij rundę.');
-            
-                const error = gameService.discard(round, message.cardIds);
-                if (error) return sendError(error);
-            
-                return sendRound();
+                case 'ROUND_DISCARD':
+                case 'ROUND_PLAY': {
+                    if (!round) return sendError('Najpierw rozpocznij rundę.');
+                    if (round.finishReason) return sendError('Runda jest już zakończona.');
+                    if (Date.now() >= moveDeadline) return finishOnTimeout();
+
+                    const isPlay = message.type === 'ROUND_PLAY';
+                    const error = isPlay
+                        ? gameService.play(round, message.cardIds)
+                        : gameService.discard(round, message.cardIds);
+                    if (error) return sendError(error);
+
+                    if (round.finishReason) {
+                        stopMoveClock();
+                    } else if (isPlay) {
+                        startMoveClock();
+                    }
+
+                    return sendRound();
                 }
 
-            default:
+                default:
                     return sendError('Nieznany typ wiadomości.');
             }
         });
