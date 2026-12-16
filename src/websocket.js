@@ -130,7 +130,7 @@ export function setupWebSocket(server, gameService) {
                 }
 
                 case 'ROUND_START': {
-                    if (!round) {
+                    if (!round || round.finishReason) {
                         try {
                             round = gameService.startRound();
                         } catch (error) {

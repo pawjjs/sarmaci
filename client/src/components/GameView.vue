@@ -5,7 +5,7 @@ import PlayingCard from './PlayingCard.vue'
 
 const {
   playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
-  toggleCard, deckName, discardsLeft, gameError, play, discard, leaveGame
+  toggleCard, deckName, discardsLeft, gameError, play, playAgain, discard, leaveGame
 } = useGame()
 
 const now = ref(performance.now())
@@ -42,6 +42,7 @@ const canMove = computed(() => selectedIds.value.length > 0 && secondsLeft.value
         Najlepsze zagranie: <strong>{{  bestPlay.name }}</strong>
         ({{ bestPlay.points }} pkt)
       </p>
+      <button @click="playAgain">Zagraj ponownie</button>
       <button @click="leaveGame">Wróć do lobby</button>
     </div>
 

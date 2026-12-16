@@ -69,6 +69,14 @@ function startGame() {
   })
 }
 
+function playAgain() {
+  if (socket?.readyState !== WebSocket.OPEN) 
+    return
+
+  gameError.value = ''
+  socket.send(JSON.stringify({type: 'ROUND_START'}))
+}
+
 function sendSelection(type) {
   if (socket?.readyState !== WebSocket.OPEN || selectedIds.value.length === 0) return
 
@@ -98,6 +106,6 @@ export function useGame() {
 
   return {
     screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
-    toggleCard, deckName, discardsLeft, gameError, startGame, play, discard, leaveGame
+    toggleCard, deckName, discardsLeft, gameError, startGame, play, playAgain, discard, leaveGame
   }
 }
