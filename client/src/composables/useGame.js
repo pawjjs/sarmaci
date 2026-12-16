@@ -11,6 +11,7 @@ const selectedIds = ref([])
 const score = ref(0)
 const playsLeft = ref(0)
 const lastPlay = ref(null)
+const bestPlay = ref(null)
 const finishReason = ref(null)
 const moveEndsAt = ref(0)
 
@@ -52,6 +53,7 @@ function startGame() {
       playsLeft.value = message.playsLeft
       score.value = message.score
       lastPlay.value = message.lastPlay
+      bestPlay.value = message.bestPlay
       finishReason.value = message.finishReason
       moveEndsAt.value = performance.now() + message.remainingMs
       selectedIds.value = []
@@ -95,7 +97,7 @@ export function useGame() {
   }
 
   return {
-    screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, finishReason, moveEndsAt,
+    screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
     toggleCard, deckName, discardsLeft, gameError, startGame, play, discard, leaveGame
   }
 }
