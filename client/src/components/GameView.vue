@@ -5,7 +5,7 @@ import PlayingCard from './PlayingCard.vue'
 
 const {
   playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
-  toggleCard, deckName, discardsLeft, gameError, play, playAgain, discard, leaveGame
+  toggleCard, deckName, discardsLeft, gameError, play, playAgain, discard, leaveGame,jokers
 } = useGame()
 
 const now = ref(performance.now())
@@ -50,6 +50,8 @@ const canMove = computed(() => selectedIds.value.length > 0 && secondsLeft.value
       <p>Gracz: {{ playerName }} | Punkty: {{ score }}</p>
       <p>Czas na zagranie: <strong>{{ timeLeft }}</strong> | Pozostałe zagrania: {{ playsLeft }}</p>
       <p v-if="lastPlay">Ostatnie zagranie: {{ lastPlay.name }} (+{{ lastPlay.points }} pkt)</p>
+      <p>Jokery: {{ jokers.join(', ') }}</p>
+      <p v-if="lastPlay">({{ lastPlay.chips }} żetonów × {{ lastPlay.mult }} mnożnik)</p>
 
       <div class="hand">
         <PlayingCard

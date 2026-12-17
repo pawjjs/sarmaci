@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { evaluateHand } from './HandEvaluator.js';
+import { applyJokers } from '../jokers/jokerEffects.js';
 
 const ranks = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const suits = ['SPA', 'HRT', 'DIA', 'CLB'];
@@ -40,6 +41,7 @@ export function createGameService(deckRepository) {
 
             return {
                 deckName: deck.name,
+                jokers: ['triboulet', 'arrow_head', 'smiley_face'], // TU !!!!!!!!!!!!
                 hand: drawPile.splice(0, 8),
                 drawPile,
                 discardsLeft: 3,
@@ -67,7 +69,8 @@ export function createGameService(deckRepository) {
             const error = validateSelection(round, cardIds);
             if (error) return error;
 
-            round.lastPlay = evaluateHand(round.hand.filter(card => cardIds.includes(card.id)));
+            const hand = evaluateHand(round.hand.filter(card => cardIds.includes(card.id)));
+            round.lastPlay = applyJokers(hand, round.jokers);
             round.score += round.lastPlay.points;
             round.playsLeft--;
 

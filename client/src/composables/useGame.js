@@ -14,6 +14,7 @@ const lastPlay = ref(null)
 const bestPlay = ref(null)
 const finishReason = ref(null)
 const moveEndsAt = ref(0)
+const jokers = ref([])
 
 function leaveGame() {
   const connection = socket
@@ -59,6 +60,7 @@ function startGame() {
       selectedIds.value = []
       gameError.value = ''
       screen.value = 'game'
+      jokers.value = message.jokers
     }
   })
 
@@ -106,6 +108,6 @@ export function useGame() {
 
   return {
     screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
-    toggleCard, deckName, discardsLeft, gameError, startGame, play, playAgain, discard, leaveGame
+    toggleCard, deckName, discardsLeft, gameError, startGame, play, playAgain, discard, leaveGame,jokers
   }
 }

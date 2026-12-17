@@ -26,6 +26,7 @@ export function setupWebSocket(server, gameService) {
             playsLeft: round.playsLeft,
             score: round.score,
             lastPlay: round.lastPlay,
+            jokers: round.jokers,
             bestPlay: round.bestPlay,
             finishReason: round.finishReason,
             remainingMs: moveDeadline === null ? 0 : Math.max(0, moveDeadline - Date.now())
