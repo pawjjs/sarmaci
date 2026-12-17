@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useGame } from '../composables/useGame.js'
-import PlayingCard from './PlayingCard.vue'
+import PlayingCard from '../components/PlayingCard.vue'
 
 const {
   playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,

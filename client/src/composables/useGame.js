@@ -1,6 +1,7 @@
 import { ref } from 'vue'
+import router from '../router/index.js'
 
-const screen = ref('lobby')
+
 const playerName = ref('')
 const hand = ref([])
 const deckName = ref('')
@@ -21,7 +22,14 @@ function leaveGame() {
   connection?.close()
   hand.value = []
   selectedIds.value = []
-  screen.value = 'lobby'
+
+  const code = router.currentRoute.value.params.code
+  if(code){
+router.push({ name: 'lobby', params: { code } })
+  }else{
+    router.push({ name: 'menu'})
+  }
+  
 }
 
 function startGame() {
@@ -42,7 +50,7 @@ function startGame() {
 
     if (message.type === 'ERROR') {
       gameError.value = message.message
-      if (screen.value === 'lobby') leaveGame()
+      if (router.currentRoute.value.name === 'lobby') leaveGame()
       return
     }
 
@@ -58,7 +66,9 @@ function startGame() {
       moveEndsAt.value = performance.now() + message.remainingMs
       selectedIds.value = []
       gameError.value = ''
-      screen.value = 'game'
+
+      const code = router.currentRoute.value.params.code || 'd'
+      router.push({ name: 'game', params: { code } })
     }
   })
 
@@ -70,11 +80,11 @@ function startGame() {
 }
 
 function playAgain() {
-  if (socket?.readyState !== WebSocket.OPEN) 
+  if (socket?.readyState !== WebSocket.OPEN)
     return
 
   gameError.value = ''
-  socket.send(JSON.stringify({type: 'ROUND_START'}))
+  socket.send(JSON.stringify({ type: 'ROUND_START' }))
 }
 
 function sendSelection(type) {
@@ -105,7 +115,7 @@ export function useGame() {
   }
 
   return {
-    screen, playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
+    playerName, hand, selectedIds, score, playsLeft, lastPlay, bestPlay, finishReason, moveEndsAt,
     toggleCard, deckName, discardsLeft, gameError, startGame, play, playAgain, discard, leaveGame
   }
 }

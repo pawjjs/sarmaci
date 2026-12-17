@@ -1,10 +1,21 @@
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useGame } from '../composables/useGame.js'
 
-const { screen, playerName, room, decks, selectedDeckId } = useGame()
+const route = useRoute()
+const router = useRouter()
+const { playerName, gameError, startGame } = useGame()
+
+const decks = ref([])
+const selectedDeckId = ref(null)
 
 onMounted(async () => {
+  if (!playerName.value) {
+    router.push('/menu')
+    return
+  }
+
   try {
     const res = await fetch('http://localhost:3000/api/decks')
     if (!res.ok) throw new Error('Błąd pobierania talii')
@@ -23,28 +34,23 @@ onMounted(async () => {
 })
 
 function leaveLobby() {
-  room.value = null
-  screen.value = 'menu'
-}
-
-function startGame() {
-  screen.value = 'game'
+  router.push('/menu')
 }
 </script>
 
 <template>
-  <section class="lobby-box" v-if="room">
+  <section class="lobby-box">
     <header class="lobby-header">
-      <h2>Pokój: <span class="code">{{ room.code }}</span></h2>
+      <h2>Pokój: <span class="code">{{ route.params.code }}</span></h2>
       <button @click="leaveLobby">Opuść pokój</button>
     </header>
 
+    <p v-if="gameError" class="error">{{ gameError }}</p>
+
     <div class="panel">
-      <h3>Gracze w pokoju ({{ room.players.length }})</h3>
+      <h3>Gracze w pokoju (1)</h3>
       <ul>
-        <li v-for="player in room.players" :key="player">
-          {{ player }} <strong v-if="player === playerName">(Ty)</strong>
-        </li>
+        <li>{{ playerName }} <strong>(Ty)</strong></li>
       </ul>
     </div>
 
@@ -60,38 +66,3 @@ function startGame() {
     <button class="start-btn" @click="startGame">Rozpocznij grę</button>
   </section>
 </template>
-
-<style scoped>
-.lobby-box {
-  max-width: 500px;
-  margin: 40px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.lobby-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.code {
-  background: #eee;
-  padding: 4px 10px;
-  border-radius: 6px;
-  letter-spacing: 2px;
-}
-.panel {
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.start-btn {
-  padding: 12px;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-</style>
