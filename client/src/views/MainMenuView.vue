@@ -35,14 +35,13 @@ function joinLobby(){
 
 <template>
   <section class="menu-box">
-    <h2>Sarmaci - Balatro</h2>
+        <div class="panel">
+          <h3>Twój nick:</h3>
+          <input id="nick" v-model.trim="playerName" placeholder="wpisz nick" />
+    </div>
+    <h2 class="title">Sarmaci - Balatro</h2>
 
     <p v-if="error" class="error">{{ error }}</p>
-
-    <div class="panel">
-      <label for="nick"><strong>Twój nick:</strong></label>
-      <input id="nick" v-model.trim="playerName" placeholder="wpisz nick" />
-    </div>
 
     <div class="actions">
       <div class="panel">
@@ -58,3 +57,4 @@ function joinLobby(){
     </div>
   </section>
 </template>
+<style scoped src="../styles/MainMenuView.css"></style>
